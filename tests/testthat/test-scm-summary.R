@@ -34,9 +34,9 @@ pharos_tagged_lineage <- function() {
     scm_node("scm/forward_round1/run001_wt_cl.mod", "scm/base/run001_base.mod", "add WT_CL", c("scm", "forward_round1", "selected")),
     scm_node("scm/forward_round1/run001_wt_v.mod", "scm/base/run001_base.mod", "add WT_V", c("scm", "forward_round1")),
     scm_node("scm/forward_round2/run001_wt_v_try2.mod", "scm/forward_round1/run001_wt_cl.mod", "add WT_V", c("scm", "forward_round2", "retry")),
-    scm_node("scm/working_full/run001_scm_working_full.mod", "scm/forward_round1/run001_wt_cl.mod", "working full model", c("scm", "working_full")),
+    scm_node("scm/forward_final/run001_scm_forward_final.mod", "scm/forward_round1/run001_wt_cl.mod", "forward model", c("scm", "forward_final")),
     scm_node("scm/backward_round1/run001_wt_cl.mod", "scm/forward_round1/run001_wt_cl.mod", "drop WT_CL", c("scm", "backward_round1")),
-    scm_node("scm/reduced_covariate/run001_scm_reduced_covariate.mod", "scm/forward_round1/run001_wt_cl.mod", "reduced covariate model", c("scm", "reduced_covariate"))
+    scm_node("scm/final/run001_scm_final.mod", "scm/forward_round1/run001_wt_cl.mod", "final model", c("scm", "final"))
   )
   structure(list(nodes = nodes), class = "hyperion_nonmem_tree")
 }
@@ -160,8 +160,9 @@ test_that("set_spec_scm_selected() sets the selected options of an SCM spec", {
 })
 
 test_that("set_spec_scm_rounds() picks the rounds an SCM spec shows", {
-  expect_equal(get_spec_scm_rounds(scm_summary_spec()), "all")
-  expect_equal(scm_summary_spec(), scm_summary_spec(rounds = "all"))
+  expect_null(get_spec_scm_rounds(scm_summary_spec()))
+  expect_equal(scm_summary_spec(), scm_summary_spec(rounds = NULL))
+  expect_equal(scm_summary_spec(), ScmSummarySpec(rounds = NULL))
 
   spec <- scm_summary_spec() |>
     set_spec_scm_rounds("forward_round1", "forward_round2")
@@ -171,28 +172,25 @@ test_that("set_spec_scm_rounds() picks the rounds an SCM spec shows", {
     get_spec_scm_rounds(set_spec_scm_rounds(spec, c("backward", "forward_round1", "backward"))),
     c("backward", "forward_round1")
   )
-  expect_equal(get_spec_scm_rounds(set_spec_scm_rounds(spec, "all")), "all")
-  expect_equal(get_spec_scm_rounds(set_spec_scm_rounds(spec)), "all")
+  expect_null(get_spec_scm_rounds(set_spec_scm_rounds(spec, NULL)))
+  expect_null(get_spec_scm_rounds(set_spec_scm_rounds(spec)))
   expect_equal(spec, scm_summary_spec(rounds = c("forward_round1", "forward_round2")))
   expect_equal(spec, ScmSummarySpec(rounds = c("forward_round1", "forward_round2")))
 
-  # NULL is stored as "none"
+  # "none" is no round
   milestones <- set_spec_scm_rounds(spec, "none")
   expect_equal(get_spec_scm_rounds(milestones), "none")
-  expect_equal(milestones, set_spec_scm_rounds(spec, NULL))
   expect_equal(milestones, scm_summary_spec(rounds = "none"))
-  expect_equal(milestones, scm_summary_spec(rounds = NULL))
   expect_equal(milestones, ScmSummarySpec(rounds = "none"))
-  expect_equal(milestones, ScmSummarySpec(rounds = NULL))
   # Invalid values
   expect_error(scm_summary_spec(rounds = c("none", "forward")), "Got: 'none'")
-  expect_error(scm_summary_spec(rounds = c("all", "forward")), "Got: 'all'")
-  expect_error(set_spec_scm_rounds(spec, "all", "none"), "@rounds must name rounds")
-  expect_error(scm_summary_spec(rounds = NA), "must be \"all\", \"none\" or NULL")
+  expect_error(scm_summary_spec(rounds = "all"), "Got: 'all'")
+  expect_error(set_spec_scm_rounds(spec, "forward", "none"), "@rounds must name rounds")
+  expect_error(scm_summary_spec(rounds = NA), "must be NULL, \"none\"")
   expect_error(scm_summary_spec(rounds = NA_character_), "@rounds must name rounds")
 
   expect_error(set_spec_scm_rounds(spec, "Forward round 1"), "@rounds must name rounds")
-  expect_error(set_spec_scm_rounds(spec, "working_full"), "Got: 'working_full'")
+  expect_error(set_spec_scm_rounds(spec, "forward_final"), "Got: 'forward_final'")
   expect_error(set_spec_scm_rounds(spec, 1), "given as strings")
   expect_error(scm_summary_spec(rounds = 1), "character vector")
   expect_error(scm_summary_spec(rounds = "round1"), "@rounds must name rounds")
@@ -212,11 +210,11 @@ test_that("set_spec_scm_rounds() picks the rounds an SCM spec shows", {
   shown <- function(...) {
     scm_summary_rows(df, set_spec_scm_rounds(scm_summary_spec(), ...), tree)$model
   }
-  stage <- c("run001_base", "run001_scm_working_full", "run001_scm_reduced_covariate")
+  stage <- c("run001_base", "run001_scm_forward_final", "run001_scm_final")
   expect_equal(shown(), df$model)
   expect_equal(
     shown("forward_round1"),
-    c("run001_base", "run001_wt_cl", "run001_wt_v", "run001_scm_working_full", "run001_scm_reduced_covariate")
+    c("run001_base", "run001_wt_cl", "run001_wt_v", "run001_scm_forward_final", "run001_scm_final")
   )
   expect_equal(
     shown("forward"),
@@ -224,7 +222,7 @@ test_that("set_spec_scm_rounds() picks the rounds an SCM spec shows", {
   )
   expect_equal(
     shown("backward"),
-    c("run001_base", "run001_scm_working_full", "run001_wt_cl", "run001_scm_reduced_covariate")
+    c("run001_base", "run001_scm_forward_final", "run001_wt_cl", "run001_scm_final")
   )
   expect_equal(shown("forward", "backward"), df$model)
   # A missing round warns
@@ -232,8 +230,7 @@ test_that("set_spec_scm_rounds() picks the rounds an SCM spec shows", {
   expect_equal(only_stage, stage)
   expect_no_warning(milestones_only <- shown("none"))
   expect_equal(milestones_only, stage)
-  expect_equal(shown(NULL), stage)
-  expect_equal(shown("all"), df$model)
+  expect_equal(shown(NULL), df$model)
 })
 
 test_that("an SCM spec sections the rounds of the lineage it is applied to", {
@@ -338,7 +335,7 @@ test_that("an SCM spec shapes the summary rows and leaves other specs alone", {
 
   # No Round Result column with milestones only
   milestones <- scm_summary_rows(df, scm_summary_spec(rounds = "none"), tree)
-  expect_equal(milestones$model, c("run001_base", "run001_scm_working_full", "run001_scm_reduced_covariate"))
+  expect_equal(milestones$model, c("run001_base", "run001_scm_forward_final", "run001_scm_final"))
   expect_false("round_result" %in% names(milestones))
 
   # selected_only drops the working full model when nothing was dropped
@@ -347,7 +344,7 @@ test_that("an SCM spec shapes the summary rows and leaves other specs alone", {
     scm_summary_spec(selected = ScmSelectedOptions(selected_only = TRUE)),
     tree
   )
-  expect_equal(only$model, c("run001_base", "run001_wt_cl", "run001_scm_reduced_covariate"))
+  expect_equal(only$model, c("run001_base", "run001_wt_cl", "run001_scm_final"))
 
   labels <- list(dofv = "$\\Delta$OFV")
   expect_identical(scm_summary_labels(labels, marked, SummarySpec()), labels)
@@ -399,10 +396,10 @@ test_that("an SCM lineage summarizes as one row per fit with its round's dOFV", 
   dropped <- row("1001_crcl_cl", "Backward round 1")
   expect_equal(dropped$based_on, "1001_crcl_cl")
   expect_equal(dropped$dofv, 6)
-  working_full <- row("1001_scm_working_full", "Working full model")
-  expect_equal(working_full$based_on, "1001_base")
-  expect_equal(working_full$dofv, 973.8 - 1000)
-  final <- row("1001_scm_reduced_covariate", "Reduced covariate model")
+  forward_final <- row("1001_scm_forward_final", "Working full model")
+  expect_equal(forward_final$based_on, "1001_base")
+  expect_equal(forward_final$dofv, 973.8 - 1000)
+  final <- row("1001_scm_final", "Reduced covariate model")
   expect_equal(final$based_on, "1001_base")
   expect_equal(final$dofv, 979.5 - 1000)
 
@@ -412,7 +409,7 @@ test_that("an SCM lineage summarizes as one row per fit with its round's dOFV", 
     c("drop CRCL_CL", "drop WT_CL")
   )
   expect_equal(row("1001_base", "Reference model")$description, "")
-  expect_equal(working_full$description, "")
+  expect_equal(forward_final$description, "")
   expect_equal(final$description, "")
 
   # With show_all_covariates
@@ -500,7 +497,7 @@ test_that("an SCM lineage summarizes as one row per fit with its round's dOFV", 
   # rounds = "none"
   milestones <- apply_summary_spec(tree, scm_summary_spec(rounds = "none"))
   expect_equal(milestones$section, stages)
-  expect_equal(apply_summary_spec(tree, scm_summary_spec(rounds = NULL))$section, stages)
+  expect_equal(apply_summary_spec(tree, scm_summary_spec(rounds = NULL))$section, data$section)
   expect_equal(milestones$dofv, data$dofv[data$section %in% stages])
   expect_false("round_result" %in% names(milestones))
   # By direction, with selected_only
@@ -534,8 +531,8 @@ test_that("an SCM lineage summarizes as one row per fit with its round's dOFV", 
     scm_summary_spec(selected = ScmSelectedOptions(selected_only = TRUE))
   )
   expect_equal(only$section, c("Reference model", "Forward", "Forward", "Reduced covariate model"))
-  expect_false("1001_scm_working_full" %in% only$model)
-  expect_true("1001_scm_working_full" %in% kept$model)
+  expect_false("1001_scm_forward_final" %in% only$model)
+  expect_true("1001_scm_forward_final" %in% kept$model)
   expect_true("Forward round 1" %in% apply_summary_spec(forward_only, scm_summary_spec())$section)
 
   shown <- as.data.frame(marked)[, c(
@@ -550,6 +547,61 @@ test_that("an SCM lineage summarizes as one row per fit with its round's dOFV", 
   snapshot_gt(make_summary_table(marked), "scm-summary-column-gt")
   snapshot_gt(make_summary_table(both), "scm-summary-bold-gt")
   snapshot_gt(make_summary_table(kept), "scm-summary-selected-only-gt")
+})
+
+test_that("a working full model with no fit of its own still gets its row", {
+  testthat::skip_if_not(nzchar(scm_fixture_config()), "hyperion's SCM fixture not found")
+  withr::local_options(hyperion.config_dir = system.file(package = "hyperion"))
+
+  # With the covariance step on in the round fits, the fit selected last is
+  # the working full model: hyperion tags it and adds no node.
+  tree <- hyperion::get_scm_lineage(scm_fixture_config())
+  node_tags <- function(node) as.character(unlist(node$model$tags))
+  refit <- vapply(tree$nodes, function(node) "forward_final" %in% node_tags(node), logical(1))
+  last <- which(vapply(
+    tree$nodes,
+    function(node) all(c("forward_round2", "selected") %in% node_tags(node)),
+    logical(1)
+  ))
+  reused <- tree
+  reused$nodes[[last]]$model$tags <- c(reused$nodes[[last]]$model$tags, "forward_final")
+  reused$nodes <- reused$nodes[!refit]
+
+  spec <- scm_summary_spec()
+  expect_equal(
+    section_labels(scm_spec_sections(spec, reused)),
+    section_labels(scm_spec_sections(spec, tree))
+  )
+  data <- apply_summary_spec(reused, spec)
+  expect_equal(nrow(data), 12)
+  expect_equal(unique(data$section), unique(apply_summary_spec(tree, spec)$section))
+
+  # The fit keeps its row in its round, marked as added
+  in_round <- data[data$section == "Forward round 2" & data$model == "1001_crcl_cl", ]
+  expect_equal(in_round$round_result, "added")
+  expect_equal(in_round$description, "add CRCL_CL")
+  expect_equal(in_round$based_on, "1001_wt_cl")
+  expect_equal(in_round$dofv, -6)
+  # The working full model row is the same fit, compared with the base
+  stage <- data[data$section == "Working full model", ]
+  expect_equal(stage$model, "1001_crcl_cl")
+  expect_equal(stage$ofv, in_round$ofv)
+  expect_equal(stage$based_on, "1001_base")
+  expect_equal(stage$dofv, -26)
+  expect_equal(stage$description, "")
+  expect_true(is.na(stage$round_result))
+
+  # selected_only drops the row unless a backward step dropped a covariate,
+  # as it does a working full model that was re-fitted
+  selected <- apply_summary_spec(
+    reused,
+    scm_summary_spec(selected = ScmSelectedOptions(selected_only = TRUE))
+  )
+  expect_equal(sum(selected$section == "Working full model"), 1)
+  expect_equal(sum(selected$model == "1001_crcl_cl" & selected$section == "Forward"), 1)
+
+  # A lineage without the shared tag is left as it is
+  expect_identical(scm_forward_model_row(data.frame(tags = I(list("scm", c("scm", "final")))), spec)$tags[[2]], c("scm", "final"))
 })
 
 test_that("an SCM table's p-value column tests both directions", {
@@ -568,19 +620,26 @@ test_that("an SCM table's p-value column tests both directions", {
   dropped <- row("1001_crcl_cl", "Backward round 1")
   expect_equal(dropped$df, 1L)
   expect_equal(dropped$pvalue, stats::pchisq(6, 1, lower.tail = FALSE))
-  final <- row("1001_scm_reduced_covariate", "Reduced covariate model")
+  final <- row("1001_scm_final", "Reduced covariate model")
   expect_equal(final$df, 1L)
   expect_equal(final$pvalue, stats::pchisq(1000 - 979.5, 1, lower.tail = FALSE))
 
   # Other specs give a backward step no p-value
-  plain <- apply_summary_spec(
-    tree,
-    SummarySpec() |>
-      set_spec_tag_filter(include = "scm") |>
-      set_spec_columns("based_on", "ofv", "dofv", "pvalue")
+  steps <- data.frame(
+    .name = c("full", "dropped"),
+    ofv = c(100, 106),
+    number_obs = c(50, 50),
+    n_parameters = c(5L, 4L)
   )
-  dropped <- plain[which(plain$dofv == 6), ]
-  expect_equal(nrow(dropped), 1)
-  expect_true(is.na(dropped$df))
-  expect_true(is.na(dropped$pvalue))
+  steps$.based_on_raw <- list(character(0), "full")
+  plain <- calculate_dofv(
+    steps,
+    SummarySpec() |> set_spec_columns("based_on", "ofv", "dofv", "pvalue")
+  )
+  expect_equal(plain$dofv[2], 6)
+  expect_true(is.na(plain$df[2]))
+  expect_true(is.na(plain$pvalue[2]))
+  scm <- calculate_dofv(steps, scm_summary_spec())
+  expect_equal(scm$df[2], 1L)
+  expect_equal(scm$pvalue[2], stats::pchisq(6, 1, lower.tail = FALSE))
 })

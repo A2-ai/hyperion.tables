@@ -88,11 +88,11 @@ ScmSelectedOptions <- S7::new_class(
 #' @param selected A [ScmSelectedOptions()] object controlling how the
 #'   candidate each round selected is shown. Prefer
 #'   [set_spec_scm_selected()] in a pipe for user-facing code.
-#' @param rounds Rounds to show: `"all"` (the default) for every round; a
+#' @param rounds Rounds to show: `NULL` (the default) for every round; a
 #'   character vector of round names (`"forward_round1"`) and directions
-#'   (`"forward"`, `"backward"`); or `"none"` or `NULL` for no round, which
-#'   leaves only the milestones. Prefer [set_spec_scm_rounds()] in a pipe
-#'   for user-facing code.
+#'   (`"forward"`, `"backward"`); or `"none"` for no round, which leaves
+#'   only the milestones. Prefer [set_spec_scm_rounds()] in a pipe for
+#'   user-facing code.
 #' @param other_section_label Section label for models matching no round.
 #' @param ... Arguments passed to [SummarySpec()]. Those not given take the
 #'   SCM table defaults: no title, the fits tagged `"scm"`, the columns
@@ -116,8 +116,8 @@ ScmSummarySpec <- S7::new_class(
       default = ScmSelectedOptions()
     ),
     rounds = S7::new_property(
-      class = S7::class_character,
-      default = "all"
+      class = S7::class_character | NULL,
+      default = NULL
     ),
     other_section_label = S7::new_property(
       class = S7::class_character,
@@ -145,14 +145,10 @@ ScmSummarySpec <- S7::new_class(
   constructor = function(
     show_all_covariates = FALSE,
     selected = ScmSelectedOptions(),
-    rounds = "all",
+    rounds = NULL,
     other_section_label = "Other",
     ...
   ) {
-    # Store `rounds = NULL` (no rounds) as "none"
-    if (is.null(rounds)) {
-      rounds <- "none"
-    }
     # SCM table defaults for SummarySpec arguments not given
     summary_args <- list(...)
     defaults <- list(
@@ -176,12 +172,12 @@ ScmSummarySpec <- S7::new_class(
 
 #' Validate the rounds of an ScmSummarySpec
 #'
-#' @param rounds "all", "none", or a character vector of round names and
+#' @param rounds NULL, "none", or a character vector of round names and
 #'   directions
 #' @return NULL if valid, otherwise an error message
 #' @noRd
 validate_scm_rounds <- function(rounds) {
-  if (identical(rounds, "all") || identical(rounds, "none")) {
+  if (is.null(rounds) || identical(rounds, "none")) {
     return(NULL)
   }
   is_round <- grepl("^(forward|backward)(_round[0-9]+)?$", rounds)
@@ -189,7 +185,7 @@ validate_scm_rounds <- function(rounds) {
     bad <- rounds[is.na(rounds) | !is_round]
     return(paste0(
       "@rounds must name rounds (\"forward_round1\") or directions ",
-      "(\"forward\", \"backward\"), or be \"all\" for every round or \"none\" for none.",
+      "(\"forward\", \"backward\"), or be NULL for every round or \"none\" for none.",
       if (length(bad) > 0) {
         paste0(" Got: ", paste0("'", bad, "'", collapse = ", "))
       }
@@ -218,7 +214,7 @@ is_scm_summary_spec <- function(spec) {
 #'
 #' The sections are built when the spec is applied, from the round tags of
 #' the lineage passed to [apply_summary_spec()] (`"base"` or `"full"`,
-#' `"forward_round1"`, ..., `"working_full"`, `"reduced_covariate"`), so the
+#' `"forward_round1"`, ..., `"forward_final"`, `"final"`), so the
 #' spec does not take the lineage itself. Section rules set with
 #' [set_spec_sections()] replace the generated ones.
 #'
@@ -245,11 +241,11 @@ is_scm_summary_spec <- function(spec) {
 #'   candidate each round selected is shown: marked with a Round Result
 #'   column (the default) or a bold row, or shown alone. See
 #'   [set_spec_scm_selected()].
-#' @param rounds Rounds to show: `"all"` (the default) for every round; a
+#' @param rounds Rounds to show: `NULL` (the default) for every round; a
 #'   character vector of round names (`"forward_round1"`) and directions
-#'   (`"forward"`, `"backward"`); or `"none"` or `NULL` for no round, which
-#'   leaves only the milestones. The milestones are always shown, and every
-#'   row keeps the dOFV and p-value it has in the full table. See
+#'   (`"forward"`, `"backward"`); or `"none"` for no round, which leaves
+#'   only the milestones. The milestones are always shown, and every row
+#'   keeps the dOFV and p-value it has in the full table. See
 #'   [set_spec_scm_rounds()].
 #' @param other_section_label Section label for models matching no round.
 #'
@@ -299,7 +295,7 @@ scm_summary_spec <- function(
   title = NULL,
   show_all_covariates = FALSE,
   selected = ScmSelectedOptions(),
-  rounds = "all",
+  rounds = NULL,
   other_section_label = "Other"
 ) {
   if (
@@ -322,7 +318,7 @@ scm_summary_spec <- function(
   }
   if (!is.null(rounds) && !is.character(rounds)) {
     rlang::abort(
-      "`rounds` must be \"all\", \"none\" or NULL, or a character vector of round names."
+      "`rounds` must be NULL, \"none\", or a character vector of round names."
     )
   }
   if (!rlang::is_string(other_section_label)) {
@@ -432,9 +428,8 @@ get_spec_scm_selected <- function(spec, ...) {
 #'
 #' @param spec A ScmSummarySpec object.
 #' @param ... Round names (e.g., `"forward_round1"`) and directions
-#'   (`"forward"`, `"backward"`), as strings or a character vector. `"all"`,
-#'   or no argument, shows every round. `"none"`, or `NULL`, shows only the
-#'   milestones.
+#'   (`"forward"`, `"backward"`), as strings or a character vector. `NULL`,
+#'   or no argument, shows every round. `"none"` shows only the milestones.
 #' @return Modified spec.
 #' @seealso [get_spec_scm_rounds()], [scm_summary_spec()].
 #' @export
@@ -448,19 +443,15 @@ get_spec_scm_selected <- function(spec, ...) {
 #' spec <- scm_summary_spec() |>
 #'   set_spec_scm_rounds("none")
 #' # Every round again
-#' spec <- set_spec_scm_rounds(spec, "all")
+#' spec <- set_spec_scm_rounds(spec, NULL)
 set_spec_scm_rounds <- function(spec, ...) {
   if (!is_scm_summary_spec(spec)) {
     rlang::abort("`spec` must be a <ScmSummarySpec> object.")
   }
-  # No argument means every round; an explicit NULL means no rounds
-  if (...length() == 0) {
-    spec@rounds <- "all"
-    return(spec)
-  }
+  # NULL, or no argument, means every round
   rounds <- unlist(list(...), use.names = FALSE)
   if (is.null(rounds)) {
-    spec@rounds <- "none"
+    spec@rounds <- NULL
     return(spec)
   }
   if (!is.character(rounds)) {
@@ -474,13 +465,14 @@ set_spec_scm_rounds <- function(spec, ...) {
 
 #' Get the rounds an SCM summary table shows
 #'
-#' `get_spec_scm_rounds()` returns the rounds the table shows: `"all"` for
+#' `get_spec_scm_rounds()` returns the rounds the table shows: `NULL` for
 #' every round, or `"none"` for only the milestones.
 #' Operates on [ScmSummarySpec] only.
 #'
 #' @param spec A ScmSummarySpec object.
 #' @param ... Not used.
-#' @return Character vector: `"all"`, `"none"`, or round names and directions.
+#' @return `NULL`, `"none"`, or a character vector of round names and
+#'   directions.
 #' @seealso [set_spec_scm_rounds()].
 #' @export
 #' @examples
@@ -545,6 +537,119 @@ scm_spec_sections <- function(spec, tree) {
   rlang::inject(set_spec_sections(spec, !!!rules))
 }
 
+#' Key the fits of an SCM lineage by path
+#'
+#' An SCM process fits the same file stem in several rounds, so the stem
+#' does not tell its fits apart. `name` and `based_on` are set to the path
+#' without the extension.
+#'
+#' @param metadata_df Metadata data frame from `build_metadata_df()`
+#' @param spec A SummarySpec object; `metadata_df` is returned unchanged
+#'   unless it is a ScmSummarySpec
+#' @param tree A hyperion_nonmem_tree object
+#' @return Metadata data frame keyed by path
+#' @noRd
+scm_metadata_keys <- function(metadata_df, spec, tree) {
+  if (!is_scm_summary_spec(spec)) {
+    return(metadata_df)
+  }
+  node_paths <- vapply(tree$nodes, function(node) node$name, character(1))
+  nodes <- tree$nodes[match(metadata_df$path, node_paths)]
+  metadata_df$name <- tools::file_path_sans_ext(metadata_df$path)
+  metadata_df$based_on <- I(lapply(unname(nodes), function(node) {
+    parents <- as.character(unlist(node$model$based_on %||% list()))
+    tools::file_path_sans_ext(parents)
+  }))
+  metadata_df
+}
+
+#' Keep the SCM columns in the output column order
+#'
+#' @param col_order Character vector of output column names
+#' @param df Summary data frame
+#' @param spec A SummarySpec object; `col_order` is returned unchanged
+#'   unless it is a ScmSummarySpec
+#' @return Column order with the Round Result column and bold flag added
+#' @noRd
+scm_output_columns <- function(col_order, df, spec) {
+  if (!is_scm_summary_spec(spec)) {
+    return(col_order)
+  }
+  scm_cols <- intersect(c("round_result", ".bold"), names(df))
+  c(col_order, setdiff(scm_cols, col_order))
+}
+
+#' Add the row of a working full model that has no fit of its own
+#'
+#' When the round fits already ran the covariance step, pharos does not
+#' re-fit the working full model: the fit selected last is that model, and
+#' `hyperion::get_scm_lineage()` tags it `forward_final` as well as with
+#' its round. The fit keeps its row in its round. A copy of the row, tagged
+#' as the stage alone and compared with the reference fit, is added for the
+#' working full model's section.
+#'
+#' @param df Summary data frame with `tags` and `.name` columns
+#' @param spec A ScmSummarySpec object
+#' @return Data frame with the working full model's row added; `df`
+#'   unchanged when no fit shares the tag
+#' @noRd
+scm_forward_model_row <- function(df, spec) {
+  tags <- unclass(df$tags)
+  reference_tags <- c("base", "full", "reference")
+  is_reference <- vapply(
+    tags,
+    function(t) any(reference_tags %in% t),
+    logical(1)
+  )
+  shared <- vapply(
+    tags,
+    function(t) {
+      "forward_final" %in%
+        t &&
+        (any(reference_tags %in% t) || length(scm_round_tag(t)) > 0)
+    },
+    logical(1)
+  )
+  if (!any(shared)) {
+    return(df)
+  }
+  i <- which(shared)[1]
+  stage <- df[i, , drop = FALSE]
+  stage$tags <- I(list(c("scm", "forward_final")))
+  df$tags[[i]] <- setdiff(tags[[i]], "forward_final")
+
+  # Compare the working full model with the reference fit
+  reference <- setdiff(which(is_reference), i)
+  if (length(reference) > 0 && ".based_on_raw" %in% names(df)) {
+    reference <- reference[1]
+    stage$.based_on_raw <- list(df$.name[reference])
+    stage$based_on <- tools::file_path_sans_ext(basename(df$.name[reference]))
+    if (all(c("dofv", "ofv", "number_obs", "n_parameters") %in% names(df))) {
+      compared <- calculate_dofv(
+        rbind(df[reference, , drop = FALSE], stage),
+        spec
+      )
+      stage[c("dofv", "df", "pvalue")] <- compared[2, c("dofv", "df", "pvalue")]
+    }
+  }
+
+  kept <- attributes(df)
+  out <- rbind(df, stage)
+  for (name in setdiff(names(kept), c("names", "row.names", "class"))) {
+    attr(out, name) <- kept[[name]]
+  }
+  out
+}
+
+#' Get the round tag among a fit's tags
+#'
+#' @param tags Character vector of a fit's tags
+#' @return The round tags (e.g., "forward_round2"); empty for a stage fit
+#' @noRd
+scm_round_tag <- function(tags) {
+  grep("^(forward|backward)_round[0-9]+$", tags, value = TRUE)
+}
+
 #' Apply SCM settings to summary rows
 #'
 #' Sets the Description column, adds the Round Result column and the bold
@@ -560,6 +665,7 @@ scm_summary_rows <- function(df, spec, tree) {
   if (!is_scm_summary_spec(spec)) {
     return(df)
   }
+  df <- scm_forward_model_row(df, spec)
   tags <- unclass(df$tags)
   has_tag <- function(wanted) {
     vapply(tags, function(t) any(wanted %in% t), logical(1))
@@ -586,13 +692,13 @@ scm_summary_rows <- function(df, spec, tree) {
     # covariate: it then matches the reduced covariate model
     keep <- is_selected | is_stage
     if (!any(dropped)) {
-      keep <- keep & !has_tag("working_full")
+      keep <- keep & !has_tag("forward_final")
     }
     if (!any(keep)) {
       rlang::abort("The lineage has no selected SCM fits to show.")
     }
   }
-  if (!identical(spec@rounds, "all")) {
+  if (!is.null(spec@rounds)) {
     keep <- keep & scm_rows_in_rounds(df, spec@rounds)
   }
 
@@ -738,8 +844,8 @@ scm_stage_tags <- c(
   "base",
   "full",
   "reference",
-  "working_full",
-  "reduced_covariate"
+  "forward_final",
+  "final"
 )
 
 #' Get the rounds of an SCM lineage
@@ -750,14 +856,25 @@ scm_stage_tags <- c(
 scm_lineage_rounds <- function(tree) {
   marker_tags <- c("scm", "selected", "retry")
   rounds <- character()
+  shared <- FALSE
   for (node in tree$nodes) {
     tags <- as.character(unlist(node$model$tags))
     if (!"scm" %in% tags) {
       next
     }
-    rounds <- c(rounds, setdiff(tags, marker_tags))
+    found <- setdiff(tags, marker_tags)
+    shared <- shared || ("forward_final" %in% found && length(found) > 1)
+    rounds <- c(rounds, found)
   }
-  unique(rounds)
+  rounds <- unique(rounds)
+  # A working full model that shares its fit with an earlier one still
+  # follows the forward rounds
+  if (shared) {
+    rest <- setdiff(rounds, "forward_final")
+    last <- max(c(0L, which(!grepl("^backward_round", rest) & rest != "final")))
+    rounds <- append(rest, "forward_final", after = last)
+  }
+  rounds
 }
 
 #' Get the section label for a round
@@ -792,12 +909,16 @@ scm_direction_label <- function(round) {
   round
 }
 
+# What a table calls each stage fit, by its tag. pharos and hyperion name the
+# last two `forward_final` and `final` (their directories, files, record
+# fields and tags); a table shows them as the working full model and the
+# reduced covariate model. This is the one place those display names live.
 scm_stage_labels <- c(
   base = "Base model",
   full = "Full model",
   reference = "Reference model",
-  working_full = "Working full model",
-  reduced_covariate = "Reduced covariate model"
+  forward_final = "Working full model",
+  final = "Reduced covariate model"
 )
 
 #' Split a round tag into its direction and number

@@ -8,7 +8,7 @@ scm_summary_spec(
   title = NULL,
   show_all_covariates = FALSE,
   selected = ScmSelectedOptions(),
-  rounds = "all",
+  rounds = NULL,
   other_section_label = "Other"
 )
 }
@@ -25,11 +25,11 @@ candidate each round selected is shown: marked with a Round Result
 column (the default) or a bold row, or shown alone. See
 \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}.}
 
-\item{rounds}{Rounds to show: \code{"all"} (the default) for every round; a
+\item{rounds}{Rounds to show: \code{NULL} (the default) for every round; a
 character vector of round names (\code{"forward_round1"}) and directions
-(\code{"forward"}, \code{"backward"}); or \code{"none"} or \code{NULL} for no round, which
-leaves only the milestones. The milestones are always shown, and every
-row keeps the dOFV and p-value it has in the full table. See
+(\code{"forward"}, \code{"backward"}); or \code{"none"} for no round, which leaves
+only the milestones. The milestones are always shown, and every row
+keeps the dOFV and p-value it has in the full table. See
 \code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}}.}
 
 \item{other_section_label}{Section label for models matching no round.}
@@ -48,7 +48,7 @@ with the \verb{set_spec_*()} modifiers.
 \details{
 The sections are built when the spec is applied, from the round tags of
 the lineage passed to \code{\link[=apply_summary_spec]{apply_summary_spec()}} (\code{"base"} or \code{"full"},
-\code{"forward_round1"}, ..., \code{"working_full"}, \code{"reduced_covariate"}), so the
+\code{"forward_round1"}, ..., \code{"forward_final"}, \code{"final"}), so the
 spec does not take the lineage itself. Section rules set with
 \code{\link[=set_spec_sections]{set_spec_sections()}} replace the generated ones.
 

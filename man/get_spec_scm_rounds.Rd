@@ -12,10 +12,11 @@ get_spec_scm_rounds(spec, ...)
 \item{...}{Not used.}
 }
 \value{
-Character vector: \code{"all"}, \code{"none"}, or round names and directions.
+\code{NULL}, \code{"none"}, or a character vector of round names and
+directions.
 }
 \description{
-\code{get_spec_scm_rounds()} returns the rounds the table shows: \code{"all"} for
+\code{get_spec_scm_rounds()} returns the rounds the table shows: \code{NULL} for
 every round, or \code{"none"} for only the milestones.
 Operates on \link{ScmSummarySpec} only.
 }

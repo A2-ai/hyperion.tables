@@ -7,7 +7,7 @@
 ScmSummarySpec(
   show_all_covariates = FALSE,
   selected = ScmSelectedOptions(),
-  rounds = "all",
+  rounds = NULL,
   other_section_label = "Other",
   ...
 )
@@ -21,11 +21,11 @@ dropped. Default \code{FALSE}.}
 candidate each round selected is shown. Prefer
 \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}} in a pipe for user-facing code.}
 
-\item{rounds}{Rounds to show: \code{"all"} (the default) for every round; a
+\item{rounds}{Rounds to show: \code{NULL} (the default) for every round; a
 character vector of round names (\code{"forward_round1"}) and directions
-(\code{"forward"}, \code{"backward"}); or \code{"none"} or \code{NULL} for no round, which
-leaves only the milestones. Prefer \code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}} in a pipe
-for user-facing code.}
+(\code{"forward"}, \code{"backward"}); or \code{"none"} for no round, which leaves
+only the milestones. Prefer \code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}} in a pipe for
+user-facing code.}
 
 \item{other_section_label}{Section label for models matching no round.}
 

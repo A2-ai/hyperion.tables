@@ -10,9 +10,8 @@ set_spec_scm_rounds(spec, ...)
 \item{spec}{A ScmSummarySpec object.}
 
 \item{...}{Round names (e.g., \code{"forward_round1"}) and directions
-(\code{"forward"}, \code{"backward"}), as strings or a character vector. \code{"all"},
-or no argument, shows every round. \code{"none"}, or \code{NULL}, shows only the
-milestones.}
+(\code{"forward"}, \code{"backward"}), as strings or a character vector. \code{NULL},
+or no argument, shows every round. \code{"none"} shows only the milestones.}
 }
 \value{
 Modified spec.
@@ -35,7 +34,7 @@ spec <- scm_summary_spec() |>
 spec <- scm_summary_spec() |>
   set_spec_scm_rounds("none")
 # Every round again
-spec <- set_spec_scm_rounds(spec, "all")
+spec <- set_spec_scm_rounds(spec, NULL)
 }
 \seealso{
 \code{\link[=get_spec_scm_rounds]{get_spec_scm_rounds()}}, \code{\link[=scm_summary_spec]{scm_summary_spec()}}.

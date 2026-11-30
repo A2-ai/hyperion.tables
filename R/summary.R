@@ -82,6 +82,9 @@ apply_summary_spec <- function(tree, spec) {
   metadata_df <- build_metadata_df(tree) |>
     filter_metadata(spec)
 
+  # Key SCM fits by path
+  metadata_df <- scm_metadata_keys(metadata_df, spec, tree)
+
   # Topologically sort models
   sorted_names <- topological_sort_models(metadata_df, tree)
 
@@ -160,7 +163,7 @@ filter_metadata <- function(metadata_df, spec) {
     include_stems <- tolower(tools::file_path_sans_ext(spec@models_to_include))
     metadata_df <- metadata_df |>
       dplyr::filter(
-        tolower(basename(.data$name)) %in% include_stems
+        tolower(tools::file_path_sans_ext(.data$name)) %in% include_stems
       )
   }
 
@@ -198,20 +201,16 @@ filter_metadata <- function(metadata_df, spec) {
 # ==============================================================================
 
 #' Build metadata data frame from tree nodes
-#'
-#' `name` keys a model by its path without the extension, not by its file
-#' stem: an SCM process fits the same stem in several rounds, and `based_on`
-#' keeps the same form so parents match.
 #' @noRd
 build_metadata_df <- function(tree) {
   rows <- lapply(tree$nodes, function(node) {
     parents <- as.character(unlist(node$model$based_on %||% list()))
     data.frame(
-      name = tools::file_path_sans_ext(node$name),
+      name = tools::file_path_sans_ext(basename(node$name)),
       path = node$name,
       description = node$model$description %||% NA_character_,
       tags = I(list(as.character(unlist(node$model$tags)) %||% character(0))),
-      based_on = I(list(tools::file_path_sans_ext(parents))),
+      based_on = I(list(tools::file_path_sans_ext(basename(parents)))),
       stringsAsFactors = FALSE
     )
   })
@@ -359,12 +358,11 @@ select_output_columns <- function(df, spec, needs_dofv) {
       col_order <- append(col_order, "df", after = pvalue_idx)
     }
   }
-  # Preserve section column for grouped rendering, and the SCM round result
-  # column and bold flag
-  for (col in c("round_result", "section", ".bold")) {
-    if (col %in% names(df) && !col %in% col_order) {
-      col_order <- c(col_order, col)
-    }
+  # Preserve the SCM round result column and bold flag
+  col_order <- scm_output_columns(col_order, df, spec)
+  # Preserve section column for grouped rendering
+  if ("section" %in% names(df) && !"section" %in% col_order) {
+    col_order <- c(col_order, "section")
   }
   dplyr::select(df, dplyr::all_of(col_order))
 }
@@ -502,8 +500,8 @@ build_summary_df <- function(models, model_names, metadata_df, spec) {
     # Metadata columns (from tree, not model)
     if ("based_on" %in% resolved_cols || needs_dofv) {
       parents <- metadata_df$based_on[[meta_idx[i]]]
-      # .based_on_raw: list-column of the parents' keys (paths without the
-      # extension). Used for OFV lookups in calculate_dofv(); removed before output.
+      # .based_on_raw: list-column storing full file paths of parent models.
+      # Used for OFV lookups in calculate_dofv(); removed before output.
       row$.based_on_raw <- list(parents)
       row$based_on <- if (length(parents) == 0) {
         NA_character_
@@ -647,9 +645,9 @@ calculate_dofv <- function(df, spec) {
       rlang::warn(
         sprintf(
           "model '%s' has multiple parents (%s); using '%s' for dOFV/LRT",
-          basename(df$.name[i]),
-          paste(basename(parents), collapse = ", "),
-          basename(parents[1])
+          df$.name[i],
+          paste(parents, collapse = ", "),
+          parents[1]
         )
       )
     }
@@ -673,8 +671,8 @@ calculate_dofv <- function(df, spec) {
       rlang::inform(c(
         sprintf(
           "dOFV not calculated for '%s' vs '%s': observation counts differ (%s vs %s).",
-          basename(df$.name[i]),
-          basename(parent_name),
+          df$.name[i],
+          parent_name,
           if (is.na(model_nobs)) "NA" else as.character(model_nobs),
           if (is.na(parent_nobs)) "NA" else as.character(parent_nobs)
         ),
@@ -696,8 +694,8 @@ calculate_dofv <- function(df, spec) {
 
     if (needs_pvalue && !is.na(model_npar) && !is.na(parent_npar)) {
       df_calc <- as.integer(model_npar - parent_npar)
+      # Only calculate p-value if df > 0 (more complex model)
       if (!is.na(df_calc) && df_calc > 0) {
-        # The model adds parameters: its OFV drop is the LRT statistic.
         df_val <- df_calc
         pvalue <- lrt_pvalue(-dofv, df_val)
       } else if (!is.na(df_calc) && df_calc < 0 && is_scm_summary_spec(spec)) {

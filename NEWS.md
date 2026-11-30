@@ -21,8 +21,8 @@
   "Forward" and "Backward".
 - `set_spec_scm_rounds()` and `get_spec_scm_rounds()` choose the rounds
   shown, by name (`"forward_round1"`) or by direction (`"forward"`,
-  `"backward"`). `"all"` (the default) shows every round; `"none"`, or
-  `NULL`, shows only the base, working full and reduced covariate models.
+  `"backward"`). `NULL` (the default) shows every round; `"none"` shows
+  only the base, working full and reduced covariate models.
   Every row keeps the dOFV and p-value it has in the full table.
 - New vignette: `vignette("scm-tables")`.
 
