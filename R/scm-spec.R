@@ -216,7 +216,9 @@ is_scm_summary_spec <- function(spec) {
 #' the lineage passed to [apply_summary_spec()] (`"base"` or `"full"`,
 #' `"forward_round1"`, ..., `"forward_final"`, `"final"`), so the
 #' spec does not take the lineage itself. Section rules set with
-#' [set_spec_sections()] replace the generated ones.
+#' [set_spec_sections()] replace the generated ones. Its `keep`, `exclude`
+#' and `order` arguments cannot name the generated sections, which do not
+#' exist until the spec is applied; use `rounds` to choose the rounds shown.
 #'
 #' Each fit is based on the model its round tested against, so dOFV and the
 #' p-value are those of its round. Backward steps get a p-value too, with
@@ -229,8 +231,8 @@ is_scm_summary_spec <- function(spec) {
 #' already names. With `show_all_covariates = TRUE` it also lists the
 #' covariates in each fit's model (e.g., "add CRCL_CL; covariates: WT_CL,
 #' CRCL_CL"). The covariates come from the SCM process record, so this needs
-#' a lineage from `hyperion::get_scm_lineage()`. For a lineage from
-#' `hyperion::get_model_lineage()` nothing is added and a warning is raised.
+#' a lineage from `hyperion::get_scm_lineage()`. For any other lineage
+#' nothing is added and a warning is raised.
 #'
 #' @param title Table title. `NULL` (the default) gives a table with no
 #'   title; pass a string to set one.
@@ -259,11 +261,6 @@ is_scm_summary_spec <- function(spec) {
 #' scm |>
 #'   hyperion::get_scm_lineage() |>
 #'   apply_summary_spec(scm_summary_spec(title = "Covariate search")) |>
-#'   make_summary_table()
-#'
-#' # From the fits' metadata, like any other lineage
-#' hyperion::get_model_lineage() |>
-#'   apply_summary_spec(scm_summary_spec()) |>
 #'   make_summary_table()
 #'
 #' # List the covariates in each fit's model

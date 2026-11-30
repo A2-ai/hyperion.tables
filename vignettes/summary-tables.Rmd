@@ -128,10 +128,10 @@ tree |>
 
 An SCM process (`hyperion::submit_scm_to_slurm()`) fits a model per
 candidate covariate in each round, against the model that round started
-from. pharos writes each fit's metadata with the reference model as its
-`based_on` and tags naming the round (`"scm"`, `"forward_round1"`, ...), so
-`hyperion::get_model_lineage()` includes the fits like any other models,
-and sections by round are ordinary section rules such as
+from. `hyperion::get_scm_lineage()` returns the fits as a lineage, each
+based on that model and tagged with its round (`"scm"`,
+`"forward_round1"`, ...), so sections by round are ordinary section rules
+such as
 `"forward_round1" %in% tags ~ "Forward round 1"`. `scm_summary_spec()`
 needs no lineage: when `apply_summary_spec()` gives it one, it writes those
 rules for however many rounds the process ran. It keeps the fits tagged
@@ -155,7 +155,7 @@ See the `scm-tables` vignette for each of these.
 
 ```{r scm-summary}
 scm_root <- system.file(package = "hyperion")
-scm <- file.path(scm_root, "extdata", "models", "scm-complete", "scm", "1001scm.toml")
+scm <- file.path(scm_root, "scm-complete", "scm", "1001scm.toml")
 options(hyperion.config_dir = scm_root)
 
 scm |>

@@ -6,8 +6,7 @@
   table of a stepwise covariate modeling (SCM) process: the fits tagged
   `"scm"`, in a section per round, with Reference, Description, OFV, dOFV
   and p-value columns (p-values for the backward steps too). Apply it to the
-  lineage from `hyperion::get_scm_lineage()` or
-  `hyperion::get_model_lineage()`.
+  lineage from `hyperion::get_scm_lineage()`.
 - `ScmSummarySpec` is a child class of `SummarySpec` that holds the SCM
   table settings. `SummarySpec()` and the `set_spec_*()` modifiers are
   unchanged and also work on it.

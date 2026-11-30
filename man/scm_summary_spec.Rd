@@ -50,7 +50,9 @@ The sections are built when the spec is applied, from the round tags of
 the lineage passed to \code{\link[=apply_summary_spec]{apply_summary_spec()}} (\code{"base"} or \code{"full"},
 \code{"forward_round1"}, ..., \code{"forward_final"}, \code{"final"}), so the
 spec does not take the lineage itself. Section rules set with
-\code{\link[=set_spec_sections]{set_spec_sections()}} replace the generated ones.
+\code{\link[=set_spec_sections]{set_spec_sections()}} replace the generated ones. Its \code{keep}, \code{exclude}
+and \code{order} arguments cannot name the generated sections, which do not
+exist until the spec is applied; use \code{rounds} to choose the rounds shown.
 
 Each fit is based on the model its round tested against, so dOFV and the
 p-value are those of its round. Backward steps get a p-value too, with
@@ -63,8 +65,8 @@ working full model and the reduced covariate model), which their section
 already names. With \code{show_all_covariates = TRUE} it also lists the
 covariates in each fit's model (e.g., "add CRCL_CL; covariates: WT_CL,
 CRCL_CL"). The covariates come from the SCM process record, so this needs
-a lineage from \code{hyperion::get_scm_lineage()}. For a lineage from
-\code{hyperion::get_model_lineage()} nothing is added and a warning is raised.
+a lineage from \code{hyperion::get_scm_lineage()}. For any other lineage
+nothing is added and a warning is raised.
 }
 \examples{
 \dontrun{
@@ -73,11 +75,6 @@ scm <- hyperion::read_scm("model/nonmem/scm/run001scm.toml")
 scm |>
   hyperion::get_scm_lineage() |>
   apply_summary_spec(scm_summary_spec(title = "Covariate search")) |>
-  make_summary_table()
-
-# From the fits' metadata, like any other lineage
-hyperion::get_model_lineage() |>
-  apply_summary_spec(scm_summary_spec()) |>
   make_summary_table()
 
 # List the covariates in each fit's model
