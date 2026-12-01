@@ -74,6 +74,14 @@ jobs:
           else
             echo "All system dependencies are present"
           fi
+
+      # R 4.4 and older get no prebuilt packages from the snapshot, so gdtools
+      # compiles from source and needs cairo, which rv's sysdeps list omits.
+      - name: Install cairo headers (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: sudo apt-get install -y libcairo2-dev
+
       - name: rv-sync
         shell: bash
         run: rv sync
