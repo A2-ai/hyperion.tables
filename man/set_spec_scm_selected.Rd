@@ -2,7 +2,7 @@
 % Please edit documentation in R/scm-spec.R
 \name{set_spec_scm_selected}
 \alias{set_spec_scm_selected}
-\title{Set how an SCM summary table shows the selected candidates}
+\title{Set selected candidate options for a ScmSummarySpec}
 \usage{
 set_spec_scm_selected(
   spec,
@@ -30,23 +30,16 @@ candidates, with the rounds grouped by direction.}
 Modified spec.
 }
 \description{
-\code{set_spec_scm_selected()} sets how the table shows the candidate each
-round selected: marked with a Round Result column, with its row in bold,
-or shown alone without the other candidates. Settings that are not given
-keep their current value. See \code{\link[=ScmSelectedOptions]{ScmSelectedOptions()}} for details.
-Operates on \link{ScmSummarySpec} only.
+\code{set_spec_scm_selected()} controls how the candidate each round selected
+is shown in the summary table. Operates on \code{ScmSummarySpec} only.
 }
 \examples{
 spec <- scm_summary_spec() |>
   set_spec_scm_selected(bold = TRUE)
-# Without the Round Result column
-spec <- scm_summary_spec() |>
-  set_spec_scm_selected(column = FALSE)
 # Only the selected candidates
 spec <- scm_summary_spec() |>
   set_spec_scm_selected(selected_only = TRUE)
 }
 \seealso{
-\code{\link[=get_spec_scm_selected]{get_spec_scm_selected()}}, \code{\link[=ScmSelectedOptions]{ScmSelectedOptions()}},
-\code{\link[=scm_summary_spec]{scm_summary_spec()}}.
+\code{\link[=get_spec_scm_selected]{get_spec_scm_selected()}}.
 }

@@ -17,20 +17,16 @@ scm_summary_spec(
 title; pass a string to set one.}
 
 \item{show_all_covariates}{Logical. If TRUE, the Description column also
-lists the covariates in each fit's model, after what the fit added or
-dropped. Default \code{FALSE}.}
+lists the covariates in each fit's model. Needs the lineage from
+\code{hyperion::get_scm_lineage()}. Default \code{FALSE}.}
 
 \item{selected}{A \code{\link[=ScmSelectedOptions]{ScmSelectedOptions()}} object controlling how the
-candidate each round selected is shown: marked with a Round Result
-column (the default) or a bold row, or shown alone. See
-\code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}.}
+candidate each round selected is shown. See \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}.}
 
-\item{rounds}{Rounds to show: \code{NULL} (the default) for every round; a
-character vector of round names (\code{"forward_round1"}) and directions
-(\code{"forward"}, \code{"backward"}); or \code{"none"} for no round, which leaves
-only the milestones. The milestones are always shown, and every row
-keeps the dOFV and p-value it has in the full table. See
-\code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}}.}
+\item{rounds}{Rounds to show: \code{NULL} (the default) for every round, round
+names (\code{"forward_round1"}), directions (\code{"forward"}, \code{"backward"}), or
+\code{"none"}. The base, working full and reduced covariate models are
+always shown. See \code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}}.}
 
 \item{other_section_label}{Section label for models matching no round.}
 }
@@ -40,70 +36,24 @@ A \link{ScmSummarySpec} object.
 \description{
 \code{scm_summary_spec()} returns a \link{ScmSummarySpec} configured for the run
 summary table of a stepwise covariate modeling (SCM) process: the fits
-tagged \code{"scm"}, grouped into one section per round in the order the
-process ran them, with the columns Reference, Description, OFV, dOFV and
-p-value and no footnotes. The returned spec can be customized further
-with the \verb{set_spec_*()} modifiers.
+tagged \code{"scm"}, grouped into one section per round, with the columns
+Reference, Description, OFV, dOFV and p-value. Apply it to the lineage
+from \code{hyperion::get_scm_lineage()}. The returned spec can be customized
+further with the \verb{set_spec_*()} modifiers.
 }
 \details{
 The sections are built when the spec is applied, from the round tags of
-the lineage passed to \code{\link[=apply_summary_spec]{apply_summary_spec()}} (\code{"base"} or \code{"full"},
-\code{"forward_round1"}, ..., \code{"forward_final"}, \code{"final"}), so the
-spec does not take the lineage itself. Section rules set with
-\code{\link[=set_spec_sections]{set_spec_sections()}} replace the generated ones. Its \code{keep}, \code{exclude}
-and \code{order} arguments cannot name the generated sections, which do not
-exist until the spec is applied; use \code{rounds} to choose the rounds shown.
-
-Each fit is based on the model its round tested against, so dOFV and the
-p-value are those of its round. Backward steps get a p-value too, with
-the round's reference as the fuller model. The working full and reduced
-covariate models are based on the reference fit.
-
-The Description column shows what each fit added or dropped (e.g., "add
-CRCL_CL"). It is empty for the milestones (the base or full model, the
-working full model and the reduced covariate model), which their section
-already names. With \code{show_all_covariates = TRUE} it also lists the
-covariates in each fit's model (e.g., "add CRCL_CL; covariates: WT_CL,
-CRCL_CL"). The covariates come from the SCM process record, so this needs
-a lineage from \code{hyperion::get_scm_lineage()}. For any other lineage
-nothing is added and a warning is raised.
+the lineage passed to \code{\link[=apply_summary_spec]{apply_summary_spec()}}. Section rules set with
+\code{\link[=set_spec_sections]{set_spec_sections()}} replace the generated ones; use \code{rounds} to choose
+the rounds shown.
 }
 \examples{
-\dontrun{
-# From the SCM process record
-scm <- hyperion::read_scm("model/nonmem/scm/run001scm.toml")
-scm |>
-  hyperion::get_scm_lineage() |>
-  apply_summary_spec(scm_summary_spec(title = "Covariate search")) |>
-  make_summary_table()
-
-# List the covariates in each fit's model
-scm_summary_spec(show_all_covariates = TRUE)
-
-# Show the selected candidates in bold, or without the Round Result column
-scm_summary_spec(selected = ScmSelectedOptions(bold = TRUE))
-scm_summary_spec(selected = ScmSelectedOptions(column = FALSE))
-
-# Show only some rounds, or only the milestones
-scm_summary_spec(rounds = c("forward_round1", "forward_round2"))
-scm_summary_spec(rounds = "backward")
-scm_summary_spec(rounds = "none")
-
-# Show only the selected candidates
-scm_summary_spec(selected = ScmSelectedOptions(selected_only = TRUE))
-
-# Set the same options on an existing spec
-scm_summary_spec() |> set_spec_scm_selected(selected_only = TRUE)
+spec <- scm_summary_spec(title = "Covariate Search")
 
 # Customize further with modifiers
 spec <- scm_summary_spec() |>
-  set_spec_pvalue(scientific = TRUE)
-# Or without the p-value
-spec <- scm_summary_spec() |>
-  set_spec_columns("based_on", "description", "ofv", "dofv")
-}
+  set_spec_scm_rounds("forward")
 }
 \seealso{
-\link{ScmSummarySpec}, \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}, \code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}},
-\code{\link[=ScmSelectedOptions]{ScmSelectedOptions()}}, \code{\link[=apply_summary_spec]{apply_summary_spec()}}, \code{\link[=make_summary_table]{make_summary_table()}}.
+\link{ScmSummarySpec}, \code{\link[=make_summary_table]{make_summary_table()}}.
 }

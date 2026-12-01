@@ -2,7 +2,7 @@
 % Please edit documentation in R/scm-spec.R
 \name{get_spec_scm_rounds}
 \alias{get_spec_scm_rounds}
-\title{Get the rounds an SCM summary table shows}
+\title{Get SCM rounds from a ScmSummarySpec}
 \usage{
 get_spec_scm_rounds(spec, ...)
 }
@@ -12,17 +12,14 @@ get_spec_scm_rounds(spec, ...)
 \item{...}{Not used.}
 }
 \value{
-\code{NULL}, \code{"none"}, or a character vector of round names and
-directions.
+Character vector of rounds, or NULL.
 }
 \description{
-\code{get_spec_scm_rounds()} returns the rounds the table shows: \code{NULL} for
-every round, or \code{"none"} for only the milestones.
-Operates on \link{ScmSummarySpec} only.
+\code{get_spec_scm_rounds()} returns the rounds the summary table shows, or
+NULL when every round is shown. Operates on \code{ScmSummarySpec} only.
 }
 \examples{
-spec <- scm_summary_spec() |>
-  set_spec_scm_rounds("forward")
+spec <- scm_summary_spec()
 get_spec_scm_rounds(spec)
 }
 \seealso{

@@ -20,17 +20,7 @@ candidates, with the rounds grouped by direction. Default \code{FALSE}.}
 }
 \description{
 Controls how an SCM summary table shows the candidate each round
-selected: the covariate a forward round added, or the one a backward
-round dropped (the fit tagged \code{"selected"}). The settings can be
-combined. Usually set with \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}.
-}
-\details{
-With \code{selected_only = TRUE} the table keeps the milestones (the base or
-full model, the working full model and the reduced covariate model) and
-the selected candidate of each round. The rounds are then grouped by
-direction, under "Forward" and "Backward", instead of one section per
-round. The working full model is left out when no backward round
-dropped a covariate, since it then matches the reduced covariate model.
+selected. Usually set with \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}.
 }
 \section{Properties}{
 
@@ -43,12 +33,3 @@ candidates.
 }
 }
 
-\examples{
-ScmSelectedOptions()
-ScmSelectedOptions(bold = TRUE)
-ScmSelectedOptions(column = FALSE)
-ScmSelectedOptions(selected_only = TRUE)
-}
-\seealso{
-\code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}}, \code{\link[=scm_summary_spec]{scm_summary_spec()}}.
-}

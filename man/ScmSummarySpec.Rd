@@ -34,23 +34,6 @@ SCM table defaults: no title, the fits tagged \code{"scm"}, the columns
 Reference, Description, OFV, dOFV and p-value, and no footnotes.}
 }
 \description{
-\code{ScmSummarySpec} is a child class of \link{SummarySpec} for the run summary
-table of a stepwise covariate modeling (SCM) process. It works with
-everything that takes a \code{SummarySpec}, including \code{\link[=apply_summary_spec]{apply_summary_spec()}}
-and the \verb{set_spec_*()} modifiers, and adds the settings specific to an
-SCM table: a section per round, the Round Result column, bold rows for
-the selected candidates, a choice of rounds, and p-values for backward
-steps. The SCM modifiers, \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}} and
-\code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}}, accept only a \code{ScmSummarySpec}. Applying one to
-a lineage with no SCM fits is an error.
-}
-\details{
-Use \code{\link[=scm_summary_spec]{scm_summary_spec()}} to create one.
-}
-\examples{
-spec <- ScmSummarySpec(show_all_covariates = TRUE)
-S7::S7_inherits(spec, SummarySpec)
-}
-\seealso{
-\code{\link[=scm_summary_spec]{scm_summary_spec()}}, \link{SummarySpec}.
+A child class of \link{SummarySpec} for the run summary table of a stepwise
+covariate modeling (SCM) process. Use \code{\link[=scm_summary_spec]{scm_summary_spec()}} to create one.
 }

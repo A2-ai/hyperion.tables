@@ -2,7 +2,7 @@
 % Please edit documentation in R/scm-spec.R
 \name{set_spec_scm_rounds}
 \alias{set_spec_scm_rounds}
-\title{Set the rounds an SCM summary table shows}
+\title{Set SCM rounds for a ScmSummarySpec}
 \usage{
 set_spec_scm_rounds(spec, ...)
 }
@@ -10,32 +10,24 @@ set_spec_scm_rounds(spec, ...)
 \item{spec}{A ScmSummarySpec object.}
 
 \item{...}{Round names (e.g., \code{"forward_round1"}) and directions
-(\code{"forward"}, \code{"backward"}), as strings or a character vector. \code{NULL},
-or no argument, shows every round. \code{"none"} shows only the milestones.}
+(\code{"forward"}, \code{"backward"}), as strings or a character vector. \code{NULL}
+shows every round; \code{"none"} shows only the base, working full and
+reduced covariate models.}
 }
 \value{
 Modified spec.
 }
 \description{
-\code{set_spec_scm_rounds()} sets which rounds the table shows, by name or by
-direction. The milestones (the base or full model, the working full
-model and the reduced covariate model) are always shown; \code{"none"} shows
-only them. Rounds are removed after dOFV and the p-value are computed, so
-every row keeps the values it has in the full table. A warning is raised
-for a round the lineage does not have. Operates on \link{ScmSummarySpec} only.
+\code{set_spec_scm_rounds()} sets which rounds appear in the summary table, by
+name or by direction. Operates on \code{ScmSummarySpec} only.
 }
 \examples{
 spec <- scm_summary_spec() |>
   set_spec_scm_rounds("forward_round1", "forward_round2")
-# Every backward round
-spec <- scm_summary_spec() |>
-  set_spec_scm_rounds("backward")
-# Only the milestones
+# Only the base, working full and reduced covariate models
 spec <- scm_summary_spec() |>
   set_spec_scm_rounds("none")
-# Every round again
-spec <- set_spec_scm_rounds(spec, NULL)
 }
 \seealso{
-\code{\link[=get_spec_scm_rounds]{get_spec_scm_rounds()}}, \code{\link[=scm_summary_spec]{scm_summary_spec()}}.
+\code{\link[=get_spec_scm_rounds]{get_spec_scm_rounds()}}.
 }

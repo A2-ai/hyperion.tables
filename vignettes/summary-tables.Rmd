@@ -126,32 +126,10 @@ tree |>
 
 ## Stepwise Covariate Modeling
 
-An SCM process (`hyperion::submit_scm_to_slurm()`) fits a model per
-candidate covariate in each round, against the model that round started
-from. `hyperion::get_scm_lineage()` returns the fits as a lineage, each
-based on that model and tagged with its round (`"scm"`,
-`"forward_round1"`, ...), so sections by round are ordinary section rules
-such as
-`"forward_round1" %in% tags ~ "Forward round 1"`. `scm_summary_spec()`
-needs no lineage: when `apply_summary_spec()` gives it one, it writes those
-rules for however many rounds the process ran. It keeps the fits tagged
-`"scm"`.
-
-- `selected` picks how the candidate each round selected is shown. A Round
-  Result column reads "added" or "dropped" on its row unless
-  `column = FALSE`, `bold = TRUE` renders its row in bold, and
-  `selected_only = TRUE` leaves out the candidates the rounds did not
-  select, grouping the steps that remain under "Forward" and "Backward".
-- `rounds` picks the rounds the table shows, by name (`"forward_round1"`)
-  or by direction (`"forward"`, `"backward"`). The base, working full and
-  reduced covariate models always show, and `rounds = "none"` shows them
-  alone.
-- The Description column shows what each fit added or dropped;
-  `show_all_covariates = TRUE` adds the covariates its model has. Those
-  come from the process record, so they need the lineage
-  `hyperion::get_scm_lineage()` builds, which is what this example uses.
-
-See the `scm-tables` vignette for each of these.
+`scm_summary_spec()` summarizes a stepwise covariate modeling (SCM)
+process, with a section per round. Apply it to the lineage from
+`hyperion::get_scm_lineage()`. See the `scm-tables` vignette for its
+options.
 
 ```{r scm-summary}
 scm_root <- system.file(package = "hyperion")

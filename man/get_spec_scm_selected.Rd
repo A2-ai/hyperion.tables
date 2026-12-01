@@ -2,7 +2,7 @@
 % Please edit documentation in R/scm-spec.R
 \name{get_spec_scm_selected}
 \alias{get_spec_scm_selected}
-\title{Get how an SCM summary table shows the selected candidates}
+\title{Get selected candidate options from a ScmSummarySpec}
 \usage{
 get_spec_scm_selected(spec, ...)
 }
@@ -15,12 +15,11 @@ get_spec_scm_selected(spec, ...)
 ScmSelectedOptions object.
 }
 \description{
-\code{get_spec_scm_selected()} returns the ScmSelectedOptions object.
-Operates on \link{ScmSummarySpec} only.
+\code{get_spec_scm_selected()} returns the ScmSelectedOptions object. Operates
+on \code{ScmSummarySpec} only.
 }
 \examples{
-spec <- scm_summary_spec() |>
-  set_spec_scm_selected(bold = TRUE)
+spec <- scm_summary_spec()
 get_spec_scm_selected(spec)
 }
 \seealso{

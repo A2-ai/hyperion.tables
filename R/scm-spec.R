@@ -11,16 +11,7 @@
 #' Selected candidate display options for SCM summary tables
 #'
 #' Controls how an SCM summary table shows the candidate each round
-#' selected: the covariate a forward round added, or the one a backward
-#' round dropped (the fit tagged `"selected"`). The settings can be
-#' combined. Usually set with [set_spec_scm_selected()].
-#'
-#' With `selected_only = TRUE` the table keeps the milestones (the base or
-#' full model, the working full model and the reduced covariate model) and
-#' the selected candidate of each round. The rounds are then grouped by
-#' direction, under "Forward" and "Backward", instead of one section per
-#' round. The working full model is left out when no backward round
-#' dropped a covariate, since it then matches the reduced covariate model.
+#' selected. Usually set with [set_spec_scm_selected()].
 #'
 #' @param column Logical. If TRUE (the default), the table has a Round
 #'   Result column that reads "added" or "dropped" on the selected
@@ -40,13 +31,7 @@
 #'     candidates.
 #' }
 #'
-#' @seealso [set_spec_scm_selected()], [scm_summary_spec()].
 #' @export
-#' @examples
-#' ScmSelectedOptions()
-#' ScmSelectedOptions(bold = TRUE)
-#' ScmSelectedOptions(column = FALSE)
-#' ScmSelectedOptions(selected_only = TRUE)
 ScmSelectedOptions <- S7::new_class(
   "ScmSelectedOptions",
   package = "hyperion.tables",
@@ -70,17 +55,8 @@ ScmSelectedOptions <- S7::new_class(
 
 #' Summary specification for SCM run summary tables
 #'
-#' `ScmSummarySpec` is a child class of [SummarySpec] for the run summary
-#' table of a stepwise covariate modeling (SCM) process. It works with
-#' everything that takes a `SummarySpec`, including [apply_summary_spec()]
-#' and the `set_spec_*()` modifiers, and adds the settings specific to an
-#' SCM table: a section per round, the Round Result column, bold rows for
-#' the selected candidates, a choice of rounds, and p-values for backward
-#' steps. The SCM modifiers, [set_spec_scm_selected()] and
-#' [set_spec_scm_rounds()], accept only a `ScmSummarySpec`. Applying one to
-#' a lineage with no SCM fits is an error.
-#'
-#' Use [scm_summary_spec()] to create one.
+#' A child class of [SummarySpec] for the run summary table of a stepwise
+#' covariate modeling (SCM) process. Use [scm_summary_spec()] to create one.
 #'
 #' @param show_all_covariates Logical. If TRUE, the Description column also
 #'   lists the covariates in each fit's model, after what the fit added or
@@ -98,11 +74,7 @@ ScmSelectedOptions <- S7::new_class(
 #'   SCM table defaults: no title, the fits tagged `"scm"`, the columns
 #'   Reference, Description, OFV, dOFV and p-value, and no footnotes.
 #'
-#' @seealso [scm_summary_spec()], [SummarySpec].
 #' @export
-#' @examples
-#' spec <- ScmSummarySpec(show_all_covariates = TRUE)
-#' S7::S7_inherits(spec, SummarySpec)
 ScmSummarySpec <- S7::new_class(
   "ScmSummarySpec",
   parent = SummarySpec,
@@ -207,87 +179,38 @@ is_scm_summary_spec <- function(spec) {
 #'
 #' `scm_summary_spec()` returns a [ScmSummarySpec] configured for the run
 #' summary table of a stepwise covariate modeling (SCM) process: the fits
-#' tagged `"scm"`, grouped into one section per round in the order the
-#' process ran them, with the columns Reference, Description, OFV, dOFV and
-#' p-value and no footnotes. The returned spec can be customized further
-#' with the `set_spec_*()` modifiers.
+#' tagged `"scm"`, grouped into one section per round, with the columns
+#' Reference, Description, OFV, dOFV and p-value. Apply it to the lineage
+#' from `hyperion::get_scm_lineage()`. The returned spec can be customized
+#' further with the `set_spec_*()` modifiers.
 #'
 #' The sections are built when the spec is applied, from the round tags of
-#' the lineage passed to [apply_summary_spec()] (`"base"` or `"full"`,
-#' `"forward_round1"`, ..., `"forward_final"`, `"final"`), so the
-#' spec does not take the lineage itself. Section rules set with
-#' [set_spec_sections()] replace the generated ones. Its `keep`, `exclude`
-#' and `order` arguments cannot name the generated sections, which do not
-#' exist until the spec is applied; use `rounds` to choose the rounds shown.
-#'
-#' Each fit is based on the model its round tested against, so dOFV and the
-#' p-value are those of its round. Backward steps get a p-value too, with
-#' the round's reference as the fuller model. The working full and reduced
-#' covariate models are based on the reference fit.
-#'
-#' The Description column shows what each fit added or dropped (e.g., "add
-#' CRCL_CL"). It is empty for the milestones (the base or full model, the
-#' working full model and the reduced covariate model), which their section
-#' already names. With `show_all_covariates = TRUE` it also lists the
-#' covariates in each fit's model (e.g., "add CRCL_CL; covariates: WT_CL,
-#' CRCL_CL"). The covariates come from the SCM process record, so this needs
-#' a lineage from `hyperion::get_scm_lineage()`. For any other lineage
-#' nothing is added and a warning is raised.
+#' the lineage passed to [apply_summary_spec()]. Section rules set with
+#' [set_spec_sections()] replace the generated ones; use `rounds` to choose
+#' the rounds shown.
 #'
 #' @param title Table title. `NULL` (the default) gives a table with no
 #'   title; pass a string to set one.
 #' @param show_all_covariates Logical. If TRUE, the Description column also
-#'   lists the covariates in each fit's model, after what the fit added or
-#'   dropped. Default `FALSE`.
+#'   lists the covariates in each fit's model. Needs the lineage from
+#'   `hyperion::get_scm_lineage()`. Default `FALSE`.
 #' @param selected A [ScmSelectedOptions()] object controlling how the
-#'   candidate each round selected is shown: marked with a Round Result
-#'   column (the default) or a bold row, or shown alone. See
-#'   [set_spec_scm_selected()].
-#' @param rounds Rounds to show: `NULL` (the default) for every round; a
-#'   character vector of round names (`"forward_round1"`) and directions
-#'   (`"forward"`, `"backward"`); or `"none"` for no round, which leaves
-#'   only the milestones. The milestones are always shown, and every row
-#'   keeps the dOFV and p-value it has in the full table. See
-#'   [set_spec_scm_rounds()].
+#'   candidate each round selected is shown. See [set_spec_scm_selected()].
+#' @param rounds Rounds to show: `NULL` (the default) for every round, round
+#'   names (`"forward_round1"`), directions (`"forward"`, `"backward"`), or
+#'   `"none"`. The base, working full and reduced covariate models are
+#'   always shown. See [set_spec_scm_rounds()].
 #' @param other_section_label Section label for models matching no round.
 #'
 #' @return A [ScmSummarySpec] object.
-#' @seealso [ScmSummarySpec], [set_spec_scm_selected()], [set_spec_scm_rounds()],
-#'   [ScmSelectedOptions()], [apply_summary_spec()], [make_summary_table()].
+#' @seealso [ScmSummarySpec], [make_summary_table()].
 #' @export
-#' @examples \dontrun{
-#' # From the SCM process record
-#' scm <- hyperion::read_scm("model/nonmem/scm/run001scm.toml")
-#' scm |>
-#'   hyperion::get_scm_lineage() |>
-#'   apply_summary_spec(scm_summary_spec(title = "Covariate search")) |>
-#'   make_summary_table()
-#'
-#' # List the covariates in each fit's model
-#' scm_summary_spec(show_all_covariates = TRUE)
-#'
-#' # Show the selected candidates in bold, or without the Round Result column
-#' scm_summary_spec(selected = ScmSelectedOptions(bold = TRUE))
-#' scm_summary_spec(selected = ScmSelectedOptions(column = FALSE))
-#'
-#' # Show only some rounds, or only the milestones
-#' scm_summary_spec(rounds = c("forward_round1", "forward_round2"))
-#' scm_summary_spec(rounds = "backward")
-#' scm_summary_spec(rounds = "none")
-#'
-#' # Show only the selected candidates
-#' scm_summary_spec(selected = ScmSelectedOptions(selected_only = TRUE))
-#'
-#' # Set the same options on an existing spec
-#' scm_summary_spec() |> set_spec_scm_selected(selected_only = TRUE)
+#' @examples
+#' spec <- scm_summary_spec(title = "Covariate Search")
 #'
 #' # Customize further with modifiers
 #' spec <- scm_summary_spec() |>
-#'   set_spec_pvalue(scientific = TRUE)
-#' # Or without the p-value
-#' spec <- scm_summary_spec() |>
-#'   set_spec_columns("based_on", "description", "ofv", "dofv")
-#' }
+#'   set_spec_scm_rounds("forward")
 scm_summary_spec <- function(
   title = NULL,
   show_all_covariates = FALSE,
@@ -335,13 +258,10 @@ scm_summary_spec <- function(
 # SCM Setters and Getters
 # ==============================================================================
 
-#' Set how an SCM summary table shows the selected candidates
+#' Set selected candidate options for a ScmSummarySpec
 #'
-#' `set_spec_scm_selected()` sets how the table shows the candidate each
-#' round selected: marked with a Round Result column, with its row in bold,
-#' or shown alone without the other candidates. Settings that are not given
-#' keep their current value. See [ScmSelectedOptions()] for details.
-#' Operates on [ScmSummarySpec] only.
+#' `set_spec_scm_selected()` controls how the candidate each round selected
+#' is shown in the summary table. Operates on `ScmSummarySpec` only.
 #'
 #' @param spec A ScmSummarySpec object.
 #' @param ... Not used.
@@ -352,15 +272,11 @@ scm_summary_spec <- function(
 #' @param selected_only Logical. If TRUE, the table shows only the selected
 #'   candidates, with the rounds grouped by direction.
 #' @return Modified spec.
-#' @seealso [get_spec_scm_selected()], [ScmSelectedOptions()],
-#'   [scm_summary_spec()].
+#' @seealso [get_spec_scm_selected()].
 #' @export
 #' @examples
 #' spec <- scm_summary_spec() |>
 #'   set_spec_scm_selected(bold = TRUE)
-#' # Without the Round Result column
-#' spec <- scm_summary_spec() |>
-#'   set_spec_scm_selected(column = FALSE)
 #' # Only the selected candidates
 #' spec <- scm_summary_spec() |>
 #'   set_spec_scm_selected(selected_only = TRUE)
@@ -393,10 +309,10 @@ set_spec_scm_selected <- function(
   spec
 }
 
-#' Get how an SCM summary table shows the selected candidates
+#' Get selected candidate options from a ScmSummarySpec
 #'
-#' `get_spec_scm_selected()` returns the ScmSelectedOptions object.
-#' Operates on [ScmSummarySpec] only.
+#' `get_spec_scm_selected()` returns the ScmSelectedOptions object. Operates
+#' on `ScmSummarySpec` only.
 #'
 #' @param spec A ScmSummarySpec object.
 #' @param ... Not used.
@@ -404,8 +320,7 @@ set_spec_scm_selected <- function(
 #' @seealso [set_spec_scm_selected()].
 #' @export
 #' @examples
-#' spec <- scm_summary_spec() |>
-#'   set_spec_scm_selected(bold = TRUE)
+#' spec <- scm_summary_spec()
 #' get_spec_scm_selected(spec)
 get_spec_scm_selected <- function(spec, ...) {
   if (!is_scm_summary_spec(spec)) {
@@ -414,33 +329,25 @@ get_spec_scm_selected <- function(spec, ...) {
   spec@selected
 }
 
-#' Set the rounds an SCM summary table shows
+#' Set SCM rounds for a ScmSummarySpec
 #'
-#' `set_spec_scm_rounds()` sets which rounds the table shows, by name or by
-#' direction. The milestones (the base or full model, the working full
-#' model and the reduced covariate model) are always shown; `"none"` shows
-#' only them. Rounds are removed after dOFV and the p-value are computed, so
-#' every row keeps the values it has in the full table. A warning is raised
-#' for a round the lineage does not have. Operates on [ScmSummarySpec] only.
+#' `set_spec_scm_rounds()` sets which rounds appear in the summary table, by
+#' name or by direction. Operates on `ScmSummarySpec` only.
 #'
 #' @param spec A ScmSummarySpec object.
 #' @param ... Round names (e.g., `"forward_round1"`) and directions
-#'   (`"forward"`, `"backward"`), as strings or a character vector. `NULL`,
-#'   or no argument, shows every round. `"none"` shows only the milestones.
+#'   (`"forward"`, `"backward"`), as strings or a character vector. `NULL`
+#'   shows every round; `"none"` shows only the base, working full and
+#'   reduced covariate models.
 #' @return Modified spec.
-#' @seealso [get_spec_scm_rounds()], [scm_summary_spec()].
+#' @seealso [get_spec_scm_rounds()].
 #' @export
 #' @examples
 #' spec <- scm_summary_spec() |>
 #'   set_spec_scm_rounds("forward_round1", "forward_round2")
-#' # Every backward round
-#' spec <- scm_summary_spec() |>
-#'   set_spec_scm_rounds("backward")
-#' # Only the milestones
+#' # Only the base, working full and reduced covariate models
 #' spec <- scm_summary_spec() |>
 #'   set_spec_scm_rounds("none")
-#' # Every round again
-#' spec <- set_spec_scm_rounds(spec, NULL)
 set_spec_scm_rounds <- function(spec, ...) {
   if (!is_scm_summary_spec(spec)) {
     rlang::abort("`spec` must be a <ScmSummarySpec> object.")
@@ -460,21 +367,18 @@ set_spec_scm_rounds <- function(spec, ...) {
   spec
 }
 
-#' Get the rounds an SCM summary table shows
+#' Get SCM rounds from a ScmSummarySpec
 #'
-#' `get_spec_scm_rounds()` returns the rounds the table shows: `NULL` for
-#' every round, or `"none"` for only the milestones.
-#' Operates on [ScmSummarySpec] only.
+#' `get_spec_scm_rounds()` returns the rounds the summary table shows, or
+#' NULL when every round is shown. Operates on `ScmSummarySpec` only.
 #'
 #' @param spec A ScmSummarySpec object.
 #' @param ... Not used.
-#' @return `NULL`, `"none"`, or a character vector of round names and
-#'   directions.
+#' @return Character vector of rounds, or NULL.
 #' @seealso [set_spec_scm_rounds()].
 #' @export
 #' @examples
-#' spec <- scm_summary_spec() |>
-#'   set_spec_scm_rounds("forward")
+#' spec <- scm_summary_spec()
 #' get_spec_scm_rounds(spec)
 get_spec_scm_rounds <- function(spec, ...) {
   if (!is_scm_summary_spec(spec)) {
