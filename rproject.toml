@@ -15,6 +15,7 @@ dependencies = [
   { name = "covr", install_suggestions = true },
   #{ name = "starlightr", git = "https://github.com/a2-ai/starlightr", branch = "main" },
 
-  "hyperion",
+  # Temporary: change back to "hyperion" once hyperion 0.7.0 is released.
+  { name = "hyperion", git = "https://github.com/A2-ai/hyperion", branch = "refusal-poc" },
   { name = "hyperion.tables", path = ".", dependencies_only = false, install_suggestions = true },
 ]
