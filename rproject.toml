@@ -6,7 +6,7 @@ r_version = "4.5"
 
 repositories = [
   { alias = "hyp-eco", url = "https://prism-test.dev.a2-ai.cloud/rpkgs/hyperion-eco/v2/" },
-  { alias = "prism", url = "https://prism.dev.a2-ai.cloud/rpkgs/stratus/2026-11-29" },
+  { alias = "prism", url = "https://prism.dev.a2-ai.cloud/rpkgs/stratus/2026-11-30" },
 ]
 
 dependencies = [
