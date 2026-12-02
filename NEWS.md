@@ -1,3 +1,24 @@
+# hyperion.tables 0.7.0
+
+## New features
+
+- `scm_summary_spec()` returns a `ScmSummarySpec` preset for the run summary
+  table of a stepwise covariate modeling (SCM) process, with a section per
+  round.
+  - `show_all_covariates = TRUE` also lists the covariates in each model in
+    the Description column.
+- `ScmSummarySpec` is a child class of `SummarySpec`; the `set_spec_*()`
+  modifiers work on it.
+- `set_spec_scm_selected()` and `get_spec_scm_selected()` control how each
+  round's selected candidate is shown, through `ScmSelectedOptions()`.
+- `set_spec_scm_rounds()` and `get_spec_scm_rounds()` choose the rounds
+  shown, by name or by direction.
+- New vignette: `vignette("scm-tables")`.
+
+## Dependencies
+
+- Requires hyperion 0.7.0.
+
 # hyperion.tables 0.6.0
 
 ## Breaking changes

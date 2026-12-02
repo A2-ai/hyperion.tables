@@ -76,8 +76,14 @@ apply_summary_spec <- function(tree, spec) {
     rlang::abort("tree must contain at least one model.")
   }
 
+  # Add SCM round sections
+  spec <- scm_spec_sections(spec, tree)
+
   metadata_df <- build_metadata_df(tree) |>
     filter_metadata(spec)
+
+  # Key SCM fits by path
+  metadata_df <- scm_metadata_keys(metadata_df, spec, tree)
 
   # Topologically sort models
   sorted_names <- topological_sort_models(metadata_df, tree)
@@ -90,6 +96,9 @@ apply_summary_spec <- function(tree, spec) {
   taken <- take_needs_dofv(df)
   needs_dofv <- taken$value
   df <- taken$df
+
+  # Apply SCM row settings
+  df <- scm_summary_rows(df, spec, tree)
 
   # Evaluate section rules (before column trim so rule-referenced cols available)
   has_section_config <- length(spec@sections@rules) > 0 ||
@@ -349,6 +358,8 @@ select_output_columns <- function(df, spec, needs_dofv) {
       col_order <- append(col_order, "df", after = pvalue_idx)
     }
   }
+  # Preserve the SCM round result column and bold flag
+  col_order <- scm_output_columns(col_order, df, spec)
   # Preserve section column for grouped rendering
   if ("section" %in% names(df) && !"section" %in% col_order) {
     col_order <- c(col_order, "section")
@@ -687,6 +698,11 @@ calculate_dofv <- function(df, spec) {
       if (!is.na(df_calc) && df_calc > 0) {
         df_val <- df_calc
         pvalue <- lrt_pvalue(-dofv, df_val)
+      } else if (!is.na(df_calc) && df_calc < 0 && is_scm_summary_spec(spec)) {
+        # SCM backward step: the parent is the fuller model, so its OFV
+        # drop is the LRT statistic
+        df_val <- -df_calc
+        pvalue <- lrt_pvalue(dofv, df_val)
       }
     }
 
@@ -894,6 +910,7 @@ hyperion_summary_table <- function(data, spec) {
   # Build label map
   label_map <- build_summary_label_map()
   label_map <- label_map[intersect(names(label_map), names(data))]
+  label_map <- scm_summary_labels(label_map, data, spec)
 
   # Add time format suffix
   time_suffix <- get_time_suffix(spec@time_format, data)
@@ -939,6 +956,13 @@ hyperion_summary_table <- function(data, spec) {
     bold_locs <- c(bold_locs, "row_groups")
   }
 
+  # Bold rows flagged by an SCM spec; hide the flag column
+  bold_rows <- integer(0)
+  if (".bold" %in% names(data)) {
+    bold_rows <- which(data$.bold)
+    empty_cols <- union(empty_cols, ".bold")
+  }
+
   HyperionTable(
     data = data,
     table_type = "summary",
@@ -952,6 +976,7 @@ hyperion_summary_table <- function(data, spec) {
     ci_merges = list(),
     ci_missing_rows = integer(0),
     bold_locations = bold_locs,
+    bold_rows = bold_rows,
     borders = list(),
     footnotes = footnotes,
     source_spec = spec

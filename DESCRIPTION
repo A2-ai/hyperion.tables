@@ -1,6 +1,6 @@
 Package: hyperion.tables
 Title: Publication-Ready Tables for Pharmacometric Models
-Version: 0.6.0
+Version: 0.7.0
 Authors@R: c(
     person("Matt", "Smith", , "matthews@a2-ai.com", role = c("aut", "cre")),
     person("Devin", "Pastoor", ,"devin@a2-ai.com", role = c("aut"))
@@ -32,7 +32,7 @@ Config/testthat/edition: 3
 Imports:
     dplyr,
     gt (>= 1.0.0),
-    hyperion (>= 0.6.0),
+    hyperion (>= 0.7.0),
     knitr,
     lifecycle,
     rlang,
@@ -53,6 +53,7 @@ Collate:
     'render-common.R'
     'render-flextable.R'
     'render-gt.R'
+    'scm-spec.R'
     'spec-getters.R'
     'spec-presets.R'
     'spec-rules.R'

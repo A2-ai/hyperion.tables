@@ -16,6 +16,7 @@ S7 classes for configuring table output:
 \itemize{
 \item \link{TableSpec} - Configuration for parameter tables
 \item \link{SummarySpec} - Configuration for run summary tables
+\item \link{ScmSummarySpec} - Configuration for SCM run summary tables, a SummarySpec
 \item \link{CIOptions} - Confidence interval display options
 \item \link{ParameterNameOptions} - Parameter name display options
 \item \link{SectionOptions} - Section assignment, order, and filter options
@@ -145,6 +146,19 @@ Functions for comparing models:
 \item \code{\link[=compare_with]{compare_with()}} - Join parameter data for side-by-side comparison
 \item \code{\link[=add_model_lineage]{add_model_lineage()}} - Attach lineage for conditional LRT display
 \item \code{\link[=add_summary_info]{add_summary_info()}} - Attach summary info for table footnotes
+}
+}
+
+\section{Stepwise Covariate Modeling}{
+
+A run summary table of an SCM process, from the lineage \code{hyperion::get_scm_lineage()} builds:
+\itemize{
+\item \code{\link[=scm_summary_spec]{scm_summary_spec()}} - ScmSummarySpec preset with a section per round
+\item \code{\link[=set_spec_scm_selected]{set_spec_scm_selected()}} - Set how the table shows the candidate each round selected
+\item \code{\link[=get_spec_scm_selected]{get_spec_scm_selected()}} - Get those options from an SCM spec
+\item \link{ScmSelectedOptions} - The options that modifier builds
+\item \code{\link[=set_spec_scm_rounds]{set_spec_scm_rounds()}} - Set the rounds the table shows
+\item \code{\link[=get_spec_scm_rounds]{get_spec_scm_rounds()}} - Get the rounds the table shows
 }
 }
 

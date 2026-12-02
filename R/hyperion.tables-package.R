@@ -10,6 +10,7 @@
 #' \itemize{
 #'   \item [TableSpec] - Configuration for parameter tables
 #'   \item [SummarySpec] - Configuration for run summary tables
+#'   \item [ScmSummarySpec] - Configuration for SCM run summary tables, a SummarySpec
 #'   \item [CIOptions] - Confidence interval display options
 #'   \item [ParameterNameOptions] - Parameter name display options
 #'   \item [SectionOptions] - Section assignment, order, and filter options
@@ -117,6 +118,17 @@
 #'   \item [compare_with()] - Join parameter data for side-by-side comparison
 #'   \item [add_model_lineage()] - Attach lineage for conditional LRT display
 #'   \item [add_summary_info()] - Attach summary info for table footnotes
+#' }
+#'
+#' @section Stepwise Covariate Modeling:
+#' A run summary table of an SCM process, from the lineage `hyperion::get_scm_lineage()` builds:
+#' \itemize{
+#'   \item [scm_summary_spec()] - ScmSummarySpec preset with a section per round
+#'   \item [set_spec_scm_selected()] - Set how the table shows the candidate each round selected
+#'   \item [get_spec_scm_selected()] - Get those options from an SCM spec
+#'   \item [ScmSelectedOptions] - The options that modifier builds
+#'   \item [set_spec_scm_rounds()] - Set the rounds the table shows
+#'   \item [get_spec_scm_rounds()] - Get the rounds the table shows
 #' }
 #'
 ## usethis namespace: start
