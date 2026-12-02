@@ -4,11 +4,11 @@
 
 - `scm_summary_spec()` returns a `ScmSummarySpec` preset for the run summary
   table of a stepwise covariate modeling (SCM) process, with a section per
-  round. Apply it to the lineage from `hyperion::get_scm_lineage()`.
+  round.
+  - `show_all_covariates = TRUE` also lists the covariates in each model in
+    the Description column.
 - `ScmSummarySpec` is a child class of `SummarySpec`; the `set_spec_*()`
   modifiers work on it.
-- `show_all_covariates = TRUE` lists each model's covariates in the
-  Description column.
 - `set_spec_scm_selected()` and `get_spec_scm_selected()` control how each
   round's selected candidate is shown, through `ScmSelectedOptions()`.
 - `set_spec_scm_rounds()` and `get_spec_scm_rounds()` choose the rounds
