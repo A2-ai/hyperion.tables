@@ -1,35 +1,23 @@
-# hyperion.tables (development version)
+# hyperion.tables 0.7.0
 
 ## New features
 
 - `scm_summary_spec()` returns a `ScmSummarySpec` preset for the run summary
-  table of a stepwise covariate modeling (SCM) process: the fits tagged
-  `"scm"`, in a section per round, with Reference, Description, OFV, dOFV
-  and p-value columns (p-values for the backward steps too). Apply it to the
-  lineage from `hyperion::get_scm_lineage()`.
-- `ScmSummarySpec` is a child class of `SummarySpec` that holds the SCM
-  table settings. `SummarySpec()` and the `set_spec_*()` modifiers are
-  unchanged and also work on it.
-- `show_all_covariates = TRUE` lists the covariates in each fit's model in
-  the Description column ("add CRCL_CL; covariates: WT_CL, CRCL_CL"). It
-  needs the lineage from `hyperion::get_scm_lineage()`.
-- `set_spec_scm_selected()` and `get_spec_scm_selected()` control how the
-  candidate each round selected is shown, through `ScmSelectedOptions()`: a
-  Round Result column reading "added" or "dropped" (the default), a bold
-  row, or only the selected candidates with the rounds grouped under
-  "Forward" and "Backward".
+  table of a stepwise covariate modeling (SCM) process, with a section per
+  round. Apply it to the lineage from `hyperion::get_scm_lineage()`.
+- `ScmSummarySpec` is a child class of `SummarySpec`; the `set_spec_*()`
+  modifiers work on it.
+- `show_all_covariates = TRUE` lists each model's covariates in the
+  Description column.
+- `set_spec_scm_selected()` and `get_spec_scm_selected()` control how each
+  round's selected candidate is shown, through `ScmSelectedOptions()`.
 - `set_spec_scm_rounds()` and `get_spec_scm_rounds()` choose the rounds
-  shown, by name (`"forward_round1"`) or by direction (`"forward"`,
-  `"backward"`). `NULL` (the default) shows every round; `"none"` shows
-  only the base, working full and reduced covariate models.
-  Every row keeps the dOFV and p-value it has in the full table.
+  shown, by name or by direction.
 - New vignette: `vignette("scm-tables")`.
 
-## Bug fixes
+## Dependencies
 
-- Summary tables key models by their path, not their file stem, so models
-  with the same stem in different directories (an SCM process fits the same
-  stem in several rounds) each get a row.
+- Requires hyperion 0.7.0.
 
 # hyperion.tables 0.6.0
 
