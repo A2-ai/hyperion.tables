@@ -8,6 +8,8 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+options(chromote.timeout = 60)
+
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"

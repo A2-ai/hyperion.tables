@@ -84,8 +84,7 @@ ScmSummarySpec <- S7::new_class(
       default = FALSE
     ),
     selected = S7::new_property(
-      class = ScmSelectedOptions,
-      default = ScmSelectedOptions()
+      class = ScmSelectedOptions
     ),
     rounds = S7::new_property(
       class = S7::class_character | NULL,
