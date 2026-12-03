@@ -1,0 +1,15 @@
+use_lockfile = false
+
+[project]
+name = "hyperion.tables"
+r_version = "4.5"
+
+repositories = [
+  { alias = "hyp-eco", url = "https://prism.dev.a2-ai.cloud/rpkgs/hyperion-eco/v3/" },
+  { alias = "prism", url = "https://prism.dev.a2-ai.cloud/rpkgs/stratus/2026-11-30" },
+]
+
+dependencies = [
+  "hyperion",
+  { name = "hyperion.tables", path = ".", install_suggestions = true },
+]

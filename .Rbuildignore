@@ -6,6 +6,7 @@
 ^\.claude$
 ^rv$
 ^rproject\.toml$
+^rproject-release\.toml$
 ^\.Rprofile$
 ^README\.Rmd$
 
