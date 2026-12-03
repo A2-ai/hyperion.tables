@@ -23,8 +23,7 @@ BaseSpec <- S7::new_class(
       default = ""
     ),
     sections = S7::new_property(
-      class = SectionOptions,
-      default = SectionOptions()
+      class = SectionOptions
     ),
     columns = S7::new_property(
       class = S7::class_character | NULL,
@@ -196,8 +195,7 @@ TableSpec <- S7::new_class(
   parent = BaseSpec,
   properties = list(
     parameter_names = S7::new_property(
-      class = ParameterNameOptions,
-      default = ParameterNameOptions()
+      class = ParameterNameOptions
     ),
     row_filter = S7::new_property(
       class = S7::class_list,
@@ -212,8 +210,7 @@ TableSpec <- S7::new_class(
       default = NULL
     ),
     ci = S7::new_property(
-      class = CIOptions,
-      default = CIOptions()
+      class = CIOptions
     ),
     missing_text = S7::new_property(
       class = S7::class_character,

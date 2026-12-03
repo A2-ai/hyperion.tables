@@ -76,8 +76,7 @@ HyperionTable <- S7::new_class(
       default = 3
     ),
     ci = S7::new_property(
-      class = CIOptions,
-      default = CIOptions()
+      class = CIOptions
     ),
     ci_merges = S7::new_property(
       class = S7::class_list,
