@@ -3,7 +3,8 @@ Title: Publication-Ready Tables for Pharmacometric Models
 Version: 0.7.0
 Authors@R: c(
     person("Matt", "Smith", , "matthews@a2-ai.com", role = c("aut", "cre")),
-    person("Devin", "Pastoor", ,"devin@a2-ai.com", role = c("aut"))
+    person("Devin", "Pastoor", ,"devin@a2-ai.com", role = c("aut")),
+	person("Brendan", "Sulkowski", ,"brendan@a2-ai.com", role = c("aut"))
     )
 Description: Provides tools for creating publication-ready parameter tables,
     model comparison tables, and run summary tables from NONMEM models managed
